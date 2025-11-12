@@ -67,7 +67,7 @@ Create JSON files in `kubejs/startup_scripts/` (default path, can be changed via
 
 **JSON Structure:**
 - `type`: Must be `"replication_bridges"`
-- `overwritable`: Set to `false` to prevent overwriting by other files
+- `overwritable`: Set to `false` to prevent overwriting by other mods
 - `entries`: Array of item-to-matter mappings
   - `itemId`: Registry name for the virtual item (underscores allowed, will be converted)
   - `matterId`: Full matter type ID (namespace:path format) - **must already exist**
@@ -77,7 +77,7 @@ Create JSON files in `kubejs/startup_scripts/` (default path, can be changed via
 - Use descriptive names for your JSON files
 - Example: `replication_bridges_mymod.json`
 - Files are loaded in alphabetical order
-- Use `overwritable: false` to prevent conflicts
+- Use `overwritable: false` to prevent conflicts with other mods
 
 ## Item Names and Localization
 
