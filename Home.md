@@ -2,6 +2,8 @@
 
 This document explains how to create virtual items in AE2 that represent matter types from the Replication mod using the Replication-AE2-Bridge mod.
 
+**System Requirements**: Available from Replication-AE2-Bridge version 1.5.0.0.0 for Minecraft 1.21.1 on NeoForge.
+
 ## Overview
 
 The Replication-AE2-Bridge mod creates virtual items in Applied Energistics 2 (AE2) that represent matter from the Replication mod. This allows you to store, craft, and manage matter using AE2's advanced inventory system.
@@ -10,13 +12,37 @@ The Replication-AE2-Bridge mod creates virtual items in Applied Energistics 2 (A
 
 ## Prerequisites
 
-- **Replication mod** must be installed
+- **Replication mod** must be installed (version 1.21.1-1.2.3+)
 - **Applied Energistics 2 (AE2)** must be installed
-- **Matter types** you want to bridge must already be defined elsewhere
+- **Matter types** you want to bridge must be defined first using Replication's KubeJS integration
+
+## Creating Matter Types
+
+First, you need to create your custom matter types using the Replication mod's KubeJS integration. This is done in a separate KubeJS startup script:
+
+```javascript
+// Example: startup_scripts/custom_matter.js
+StartupEvents.registry('replication:matter_types', event => {
+    // Create custom matter types
+    event.create('crystal')
+        .color(0.8, 0.4, 1.0, 0.8)
+        .max(5000)
+
+    event.create('plasma')
+        .color(0.2, 0.7, 1.0, 1.0)
+        .max(10000)
+
+    event.create('bio_energy')
+        .color(0.1, 0.9, 0.3, 1.0)
+        .max(8000)
+})
+```
+
+**Note**: Matter type creation is handled entirely by the Replication mod's KubeJS integration. The Replication-AE2-Bridge mod only creates virtual items to represent these existing matter types.
 
 ## Creating Virtual Items
 
-Create JSON files in `kubejs/startup_scripts/` to declare which virtual items should represent which matter types:
+Create JSON files in `kubejs/startup_scripts/` (default path, can be changed via config) to declare which virtual items should represent which matter types:
 
 ```json
 {
@@ -24,15 +50,15 @@ Create JSON files in `kubejs/startup_scripts/` to declare which virtual items sh
     "overwritable": false,
     "entries": [
         {
-            "itemId": "crystal_matter",
+            "itemId": "kjs-crystal",
             "matterId": "kubejs:crystal"
         },
         {
-            "itemId": "plasma_energy",
+            "itemId": "kjs-plasma",
             "matterId": "kubejs:plasma"
         },
         {
-            "itemId": "bio_energy",
+            "itemId": "kjs-bio_energy",
             "matterId": "kubejs:bio_energy"
         }
     ]
@@ -56,16 +82,16 @@ Create JSON files in `kubejs/startup_scripts/` to declare which virtual items sh
 ## Item Names and Localization
 
 The mod automatically generates display names for virtual items. For example:
-- `crystal_matter` becomes "Crystal Matter"
-- `plasma_energy` becomes "Plasma Energy Matter"
+- `kjs-crystal` becomes "Crystal Matter"
+- `kjs-plasma` becomes "Plasma Matter"
 
 To customize names, add entries to your language files:
 ```json
 // en_us.json or similar
 {
-  "item.rep_ae2_bridge.crystal_matter": "Crystal Essence",
-  "item.rep_ae2_bridge.plasma_energy": "Plasma Energy",
-  "item.rep_ae2_bridge.bio_energy": "Bio Energy Matter"
+  "item.rep_ae2_bridge.kjs_crystal": "Crystal Essence",
+  "item.rep_ae2_bridge.kjs_plasma": "Plasma Energy",
+  "item.rep_ae2_bridge.kjs_bio_energy": "Bio Energy Matter"
 }
 ```
 
@@ -83,35 +109,51 @@ Once configured:
 ### Files Structure
 ```
 kubejs/startup_scripts/
-├── replication_bridges.json  # Declare virtual items
-└── README.md                 # This documentation
+├── custom_matter.js         # Define matter types (Replication mod)
+├── replication_bridges.json # Declare virtual items (Replication-AE2-Bridge mod)
+└── README.md                # This documentation
 ```
 
 ### Complete Example
 
-**replication_bridges.json:**
+**Step 1: custom_matter.js** (Replication mod's KubeJS integration)
+```javascript
+StartupEvents.registry('replication:matter_types', event => {
+    event.create('crystal')
+        .color(0.8, 0.4, 1.0, 0.8)
+        .max(5000)
+
+    event.create('plasma')
+        .color(0.2, 0.7, 1.0, 1.0)
+        .max(10000)
+
+    event.create('bio_energy')
+        .color(0.1, 0.9, 0.3, 1.0)
+        .max(8000)
+})
+```
+
+**Step 2: replication_bridges.json** (Replication-AE2-Bridge mod)
 ```json
 {
     "type": "replication_bridges",
     "overwritable": false,
     "entries": [
         {
-            "itemId": "crystal_matter",
+            "itemId": "kjs-crystal",
             "matterId": "kubejs:crystal"
         },
         {
-            "itemId": "plasma_energy",
+            "itemId": "kjs-plasma",
             "matterId": "kubejs:plasma"
         },
         {
-            "itemId": "bio_energy",
+            "itemId": "kjs-bio_energy",
             "matterId": "kubejs:bio_energy"
         }
     ]
 }
 ```
-
-**Note**: The matter types `kubejs:crystal`, `kubejs:plasma`, and `kubejs:bio_energy` must already be defined by another mod before the bridge loads.
 
 ## Troubleshooting
 
@@ -131,9 +173,10 @@ kubejs/startup_scripts/
 
 ## Compatibility
 
-- Requires: Replication mod, Applied Energistics 2
+- Requires: Replication mod (1.21.1-1.2.3+), Applied Energistics 2, Replication-AE2-Bridge (1.5.0.0.0+)
+- Optional: KubeJS (only needed for creating custom matter types)
 - Compatible with: All AE2 addons, other Replication integrations
-- Works with matter types from: Replication mod (built-in) or any other mod
+- Works with matter types from: Replication mod (built-in) or any mod that registers matter types
 - Tested with: NeoForge 21.1.x
 
 ---
