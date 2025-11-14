@@ -1,7 +1,3 @@
-# **TO BE REVISED, CAN BE DEPRECATED SOON**
-
-
-
 # Replication-AE2-Bridge Virtual Items Documentation
 
 This document explains how to create virtual items in AE2 that represent matter types from the Replication mod using the Replication-AE2-Bridge mod.
