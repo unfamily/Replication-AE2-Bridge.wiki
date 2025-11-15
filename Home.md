@@ -115,16 +115,16 @@ Add entries to language files (e.g., `en_us.json`):
 ## Item Names and Localization
 
 The mod automatically generates display names for virtual items. For example:
-- `kjs-crystal` becomes "Crystal Matter"
-- `kjs-plasma` becomes "Plasma Matter"
+- `kubejs-crystal` becomes "Crystal Matter"
+- `kubejs-plasma` becomes "Plasma Matter"
 
 To customize names, add entries to your language files:
 ```json
 // en_us.json or similar
 {
-  "item.rep_ae2_bridge.kjs_crystal": "Crystal Essence",
-  "item.rep_ae2_bridge.kjs_plasma": "Plasma Energy",
-  "item.rep_ae2_bridge.kjs_bio_energy": "Bio Energy Matter"
+  "item.rep_ae2_bridge.kubejs_crystal": "Crystal Essence",
+  "item.rep_ae2_bridge.kubejs_plasma": "Plasma Energy",
+  "item.rep_ae2_bridge.kubejs_bio_energy": "Bio Energy Matter"
 }
 ```
 
