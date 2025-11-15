@@ -1,21 +1,23 @@
-# If I can, I will try to automate it as much as possible, so it will become obsolete.
 # Replication-AE2-Bridge Virtual Items Documentation
 
-This document explains how to create virtual items in AE2 that represent matter types from the Replication mod using the Replication-AE2-Bridge mod.
+This document explains the automated system for creating virtual items in AE2 that represent matter types from the Replication mod using the Replication-AE2-Bridge mod.
 
-**System Requirements**: Available from Replication-AE2-Bridge version 1.5.0.0.0 for Minecraft 1.21.1 on NeoForge.
+**System Requirements**: Available from Replication-AE2-Bridge version 1.6.0.0.0 for Minecraft 1.21.1 on NeoForge.
 
 ## Overview
 
-The Replication-AE2-Bridge mod creates virtual items in Applied Energistics 2 (AE2) that represent matter from the Replication mod. This allows you to store, craft, and manage matter using AE2's advanced inventory system.
+The Replication-AE2-Bridge mod **automatically** creates virtual items in Applied Energistics 2 (AE2) that represent matter from the Replication mod. This allows you to store, craft, and manage matter using AE2's advanced inventory system.
 
-**Important**: This mod does NOT create matter types. Matter types must already exist in your modpack (either from the Replication mod itself or defined by other mods). The bridge only creates virtual AE2 items that represent existing matter types.
+**Important**: This mod does NOT create matter types. Matter types must already exist in your modpack (either from the Replication mod itself or defined by other mods). The bridge automatically creates virtual AE2 items that represent existing matter types, with the exception of built-in Replication matter types (earth, nether, organic, etc.) which have dedicated items.
+
+**How it works**: The system scans all registered matter types and automatically creates corresponding virtual items in AE2. For custom matter types, you'll need to provide models, textures, and translations.
 
 ## Prerequisites
 
 - **Replication mod** must be installed (version 1.21.1-1.2.3+)
 - **Applied Energistics 2 (AE2)** must be installed
 - **Matter types** you want to bridge must be defined first using Replication's KubeJS integration
+- **Resource packs** required for custom matter types (models, textures, translations)
 
 ## Creating Matter Types
 
@@ -41,44 +43,74 @@ StartupEvents.registry('replication:matter_types', event => {
 
 **Note**: Matter type creation is handled entirely by the Replication mod's KubeJS integration. The Replication-AE2-Bridge mod only creates virtual items to represent these existing matter types.
 
-## Creating Virtual Items
+## Automated Virtual Item Creation
 
-Create JSON files in `kubejs/startup_scripts/` (default path, can be changed via config) to declare which virtual items should represent which matter types:
+The system **automatically** creates virtual items for all registered matter types (except built-in Replication matter types). No manual configuration required!
+
+**What happens automatically:**
+1. The system scans all registered matter types at server startup
+2. Creates virtual items for custom matter types (excluding earth, nether, organic, ender, metallic, precious, living, quantum)
+3. Generates item registry names automatically (e.g., `kubejs:crystal` → `kubejs-crystal`)
+4. Creates the configuration file `config/rep_ae2_bridge_matters.json` if it doesn't exist
+
+**Configuration File:**
+The system creates `config/rep_ae2_bridge_matters.json` automatically:
 
 ```json
 {
-    "type": "replication_bridges",
-    "overwritable": false,
+    "type": "rep_ae2_bridge",
+    "overwritable": true,
     "entries": [
         {
-            "itemId": "kjs-crystal",
+            "itemId": "kubejs-crystal",
             "matterId": "kubejs:crystal"
         },
         {
-            "itemId": "kjs-plasma",
+            "itemId": "kubejs-plasma",
             "matterId": "kubejs:plasma"
-        },
-        {
-            "itemId": "kjs-bio_energy",
-            "matterId": "kubejs:bio_energy"
         }
     ]
 }
 ```
 
-**JSON Structure:**
-- `type`: Must be `"replication_bridges"`
-- `overwritable`: Set to `false` to prevent overwriting by other mods
-- `entries`: Array of item-to-matter mappings
-  - `itemId`: Registry name for the virtual item (underscores allowed, will be converted)
-  - `matterId`: Full matter type ID (namespace:path format) - **must already exist**
+**Manual Customization:**
+You can manually edit `config/rep_ae2_bridge_matters.json` to:
+- Set `"overwritable": false` to prevent automatic updates
+- Add custom item mappings
+- Modify existing entries
 
-## File Naming Convention
+## Custom Item Resources
 
-- Use descriptive names for your JSON files
-- Example: `replication_bridges_mymod.json`
-- Files are loaded in alphabetical order
-- Use `overwritable: false` to prevent conflicts with other mods
+**Important**: For custom matter types, you must provide models, textures, and translations in your resource pack:
+
+### Model Files
+Create `assets/rep_ae2_bridge/models/item/[itemRegistryName].json`:
+```json
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "rep_ae2_bridge:item/[itemRegistryName]"
+  }
+}
+```
+
+### Texture Files
+Create `assets/rep_ae2_bridge/textures/item/[itemRegistryName].png`
+
+### Translation Files
+Add entries to language files (e.g., `en_us.json`):
+```json
+{
+  "item.rep_ae2_bridge.[itemId]": "Custom Matter Name"
+}
+```
+
+**Example for `kubejs-crystal`:**
+- JSON itemId: `"kubejs-crystal"`
+- Registry name: `kubejs_crystal` (dashes converted to underscores)
+- Model: `assets/rep_ae2_bridge/models/item/kubejs_crystal.json`
+- Texture: `assets/rep_ae2_bridge/textures/item/kubejs_crystal.png`
+- Translation: `"item.rep_ae2_bridge.kubejs_crystal": "Crystal Matter"`
 
 ## Item Names and Localization
 
@@ -98,12 +130,13 @@ To customize names, add entries to your language files:
 
 ## Usage
 
-Once configured:
+The system works automatically once matter types are defined:
 
-1. **Virtual Items**: Matter types appear as virtual items in AE2 terminals
-2. **Crafting**: Use these items in AE2 autocrafting recipes
-3. **Matter Storage**: Items represent matter storage in Replication networks
-4. **Integration**: Works seamlessly with existing Replication mechanics
+1. **Automatic Detection**: The system detects all matter types at server startup
+2. **Virtual Items**: Matter types appear as virtual items in AE2 terminals
+3. **Crafting**: Use these items in AE2 autocrafting recipes
+4. **Matter Storage**: Items represent matter storage in Replication networks
+5. **Integration**: Works seamlessly with existing Replication mechanics
 
 ## Example Setup
 
@@ -111,14 +144,23 @@ Once configured:
 ```
 kubejs/startup_scripts/
 ├── custom_matter.js         # Define matter types (Replication mod)
-├── replication_bridges.json # Declare virtual items (Replication-AE2-Bridge mod)
 └── README.md                # This documentation
+
+config/
+└── rep_ae2_bridge_matters.json  # Auto-generated configuration
+
+resource_pack/
+├── assets/rep_ae2_bridge/
+│   ├── models/item/         # Item models for custom matter
+│   ├── textures/item/       # Item textures for custom matter
+│   └── lang/                # Translations for custom matter
 ```
 
 ### Complete Example
 
-**Step 1: custom_matter.js** (Replication mod's KubeJS integration)
+**Step 1: Define matter types** (Replication mod's KubeJS integration)
 ```javascript
+// kubejs/startup_scripts/custom_matter.js
 StartupEvents.registry('replication:matter_types', event => {
     event.create('crystal')
         .color(0.8, 0.4, 1.0, 0.8)
@@ -134,22 +176,43 @@ StartupEvents.registry('replication:matter_types', event => {
 })
 ```
 
-**Step 2: replication_bridges.json** (Replication-AE2-Bridge mod)
+**Step 2: Add resources** (for custom matter types only)
+Create model: `assets/rep_ae2_bridge/models/item/kubejs_crystal.json`
 ```json
 {
-    "type": "replication_bridges",
-    "overwritable": false,
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "rep_ae2_bridge:item/kubejs_crystal"
+  }
+}
+```
+
+Add texture: `assets/rep_ae2_bridge/textures/item/kubejs_crystal.png`
+
+Add translation: `assets/rep_ae2_bridge/lang/en_us.json`
+```json
+{
+  "item.rep_ae2_bridge.kubejs_crystal": "Crystal Matter"
+}
+```
+
+**Step 3: Auto-generated configuration**
+The system automatically creates `config/rep_ae2_bridge_matters.json`:
+```json
+{
+    "type": "rep_ae2_bridge",
+    "overwritable": true,
     "entries": [
         {
-            "itemId": "kjs-crystal",
+            "itemId": "kubejs-crystal",
             "matterId": "kubejs:crystal"
         },
         {
-            "itemId": "kjs-plasma",
+            "itemId": "kubejs-plasma",
             "matterId": "kubejs:plasma"
         },
         {
-            "itemId": "kjs-bio_energy",
+            "itemId": "kubejs-bio_energy",
             "matterId": "kubejs:bio_energy"
         }
     ]
@@ -160,22 +223,26 @@ StartupEvents.registry('replication:matter_types', event => {
 
 - **Items not appearing**: Check that matter types exist and are registered before bridge initialization
 - **Wrong colors**: Colors are generated from item IDs, not matter types
+- **Missing textures/models**: Ensure resource pack provides models, textures, and translations for custom matter types
 - **Missing matter**: Ensure Replication network is connected to the bridge
-- **"Matter type not found"**: The matter type specified in `matterId` doesn't exist - check spelling and ensure it's defined elsewhere
-- **Conflicts**: Use unique `itemId` values to avoid registry conflicts
+- **"Matter type not found"**: The matter type doesn't exist - check that it's properly defined in KubeJS
+- **Configuration not updating**: Set `"overwritable": true` in `config/rep_ae2_bridge_matters.json` to allow automatic updates
 
 ## Technical Details
 
-- Virtual items are created dynamically during mod startup
+- Virtual items are created **automatically** for all registered matter types at server startup
+- Configuration file `config/rep_ae2_bridge_matters.json` is auto-generated if missing
 - Matter associations are cached for performance
 - Colors are deterministically generated from item registry names
 - Items automatically disappear from player inventories
 - Bridge shows all registered matter types that have virtual item mappings
+- Built-in Replication matter types (earth, nether, etc.) are excluded from auto-generation
 
 ## Compatibility
 
-- Requires: Replication mod (1.21.1-1.2.3+), Applied Energistics 2, Replication-AE2-Bridge (1.5.0.0.0+)
+- Requires: Replication mod (1.21.1-1.2.3+), Applied Energistics 2, Replication-AE2-Bridge (1.6.0.0.0+)
 - Optional: KubeJS (only needed for creating custom matter types)
+- Resource Pack: Required for custom matter types (models, textures, translations)
 - Compatible with: All AE2 addons, other Replication integrations
 - Works with matter types from: Replication mod (built-in) or any mod that registers matter types
 - Tested with: NeoForge 21.1.x
