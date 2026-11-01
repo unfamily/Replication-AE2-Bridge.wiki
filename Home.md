@@ -10,7 +10,12 @@ This page covers the **Matter Foundry** recipe format and how **custom Replicati
 
 Matter types are registered by **Replication** (KubeJS startup). The bridge does **not** invent matter types.
 
-For every **non-builtin** matter type, Replication AE2 Bridge **automatically** registers a matching display / AE2 matter item. You do **not** need models, textures, `rep_ae2_bridge_matters.json`, or manual item IDs for those.
+From **3.0.0.0.0** onward, for every **non-builtin** matter type the bridge does two things automatically:
+
+1. **Reference item** — a dedicated item used only as a handle for JEI / EMI / REI (and drag-and-drop into AE2 slots / filters / patterns). It is **not** real storage by itself.
+2. **AE2 key type** — in parallel, the matching **AE2 matter key** (`ReplicationMatterKey`) so terminals, cells, patterns, and buses treat that matter as a first-class AE2 resource.
+
+You do **not** need models, textures, `rep_ae2_bridge_matters.json`, or manual item IDs for custom types.
 
 Builtin Replication types (`earth`, `nether`, `organic`, `ender`, `metallic`, `precious`, `living`, `quantum`) already have dedicated items and are skipped by auto-registration.
 
@@ -29,7 +34,7 @@ StartupEvents.registry('replication:matter_types', event => {
 })
 ```
 
-After this, the Foundry (and AE2) can reference those types as `kubejs:crystal`, `kubejs:plasma`, etc. The bridge creates the corresponding items automatically.
+After this, ids such as `kubejs:crystal` / `kubejs:plasma` work in Foundry recipes and AE2; the bridge creates the reference items and AE2 keys automatically.
 
 ---
 
