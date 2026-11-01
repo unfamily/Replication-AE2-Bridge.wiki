@@ -90,9 +90,3 @@ With **no** valid recipe, the matter grid stays empty (the internal buffer can h
 
 Place under `data/<namespace>/recipe/` (or your pack’s recipe path). Reload datapacks / restart as usual.
 
----
-
-## Links
-
-- Mod: [Replication-AE2-Bridge](https://github.com/unfamily/Replication-AE2-Bridge)
-- Companion (RS2; different author): [Replication RS2 Bridge](https://www.curseforge.com/minecraft/mc-mods/replication-rs2-bridge)
