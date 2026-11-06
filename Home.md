@@ -1,5 +1,11 @@
 # Replication AE2 Bridge — Dev Wiki
 
+> [!IMPORTANT]
+> ## 📖 This documentation has moved to [Another Mod Dev Wiki](https://www.anothermoddevwiki.eu/#/replication-ae2-bridge/Home)
+> The **recommended** place to read these docs is now **[anothermoddevwiki.eu](https://www.anothermoddevwiki.eu/#/replication-ae2-bridge/Home)**: better navigation, full-text search across all my mods, and a cleaner layout.
+>
+> This GitHub wiki is still kept up to date as a backup, but the website is the primary source.
+
 Developer notes for datapack / KubeJS authors. In-game machines, GUIs, and player guides live in **GuideME**, not here.
 
 This page covers the **Matter Foundry** recipe format and how **custom Replication matter** is handled by the bridge.
